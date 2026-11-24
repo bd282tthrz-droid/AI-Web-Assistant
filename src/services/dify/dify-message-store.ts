@@ -3,7 +3,7 @@
 // reactions: UIMessage ID → 当前反馈状态（用于 UI 响应式更新）
 
 import { create } from "zustand";
-import type { Reaction } from "@/components/elements/message-actions";
+import type { Reaction } from "@/domain/feedback";
 import { createDebugLogger } from "@/utils/debug-log";
 
 const debugLog = createDebugLogger("[message-store]");

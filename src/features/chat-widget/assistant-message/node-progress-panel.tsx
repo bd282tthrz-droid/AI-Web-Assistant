@@ -4,7 +4,6 @@ import { ReasoningRoot, ReasoningTrigger, ReasoningContent, ReasoningText } from
 import { LoaderIcon, type LoaderIconHandle } from "@/components/ui/loader";
 import { ICONS } from "@/constants/icon";
 import { useNodeProgress } from "@/services/dify/node-progress-store";
-import { createDebugLogger } from "@/utils/debug-log";
 
 // ── NodeItem（仅被本组件使用） ──
 
@@ -13,7 +12,6 @@ interface NodeItemProps {
   readonly done: boolean;
 }
 
-const debugLog = createDebugLogger("[node-progress-panel]");
 const NodeItem: FC<NodeItemProps> = ({ title, done }) => {
   const loaderRef = useRef<LoaderIconHandle>(null);
 
@@ -49,7 +47,7 @@ const NodeProgressPanel: FC<NodeProgressPanelProps> = ({ messageId, keyIndex }) 
   const nodes = nodeGroup?.nodes ?? [];
 
   const isFinished = nodeGroup?.isFinished ?? false;
-  debugLog.log("[NodeProgressPanel] render", { id, nodes, isFinished });
+  //debugLog.log("[NodeProgressPanel] render", { id, nodes, isFinished });
   if (!nodes || nodes.length === 0) return null;
 
   return (

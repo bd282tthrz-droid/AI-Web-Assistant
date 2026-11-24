@@ -3,14 +3,11 @@
 // email 是历史记录的钥匙：有 email → 才存历史
 
 import { create } from "zustand";
+import { parseUserProfile, type UserProfile } from "@/domain/user-profile";
 
 const STORAGE_KEY = "ai-assist-user-profile";
 
-export interface UserProfile {
-  readonly email?: string;
-  readonly name?: string;
-  readonly phone?: string;
-}
+export type { UserProfile };
 
 interface UserProfileStore extends UserProfile {
   readonly hasEmail: boolean;
@@ -20,8 +17,8 @@ interface UserProfileStore extends UserProfile {
 
 const loadProfile = (): UserProfile => {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : {};
+    // IO 读取留在 store；解析/校验在 domain
+    return parseUserProfile(localStorage.getItem(STORAGE_KEY));
   } catch {
     return {};
   }

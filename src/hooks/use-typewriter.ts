@@ -1,4 +1,3 @@
-import { time } from "framer-motion";
 import { useState, useEffect, useRef, useDeferredValue, useCallback } from "react";
 
 export interface UseTypeWriterProps {

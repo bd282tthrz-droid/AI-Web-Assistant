@@ -1,7 +1,6 @@
 // 表单悬停提示组件
-// 核心已加载后，用户鼠标悬停在表单字段上时显示对应提示浮标
-// 搜索表单 → 🔍 Search | 其他表单 → ✨ Auto-fill
-// 点击浮标 → 打开对话框 + 标记表单类型（composer 预填充对应提示文本）
+// 核心已加载后，用户鼠标悬停在「非搜索」表单字段上时显示 "✨ AI Auto-fill" 浮标
+// 搜索框字段悬停不显示 tag（已按要求取消）；点击浮标 → 打开对话框 + 标记表单类型（composer 预填充提示文本）
 
 import { useEffect, useRef, useState, type FC } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -10,10 +9,8 @@ const FORM_SELECTORS = "input:not([type=hidden]):not([type=submit]):not([type=bu
 
 type FormType = "search" | "form";
 
-const HINT_LABELS: Record<FormType, string> = {
-  search: "🔍 AI Search",
-  form: "✨ AI Auto-fill"
-};
+// 表单字段统一显示 Auto-fill 浮标（search 仅用于跳过判定，不再展示）
+const HINT_LABEL = "✨ AI Auto-fill";
 
 // 匹配表单元素的关键词
 const matchKeywords = (el: Element, keywords: readonly string[]): boolean => {
@@ -59,7 +56,6 @@ interface FormHintProps {
 
 const FormHint: FC<FormHintProps> = ({ onOpen }) => {
   const [hint, setHint] = useState<{ x: number; y: number } | null>(null);
-  const [formType, setFormType] = useState<FormType>("form");
   const hintRef = useRef<HTMLDivElement | null>(null);
   const currentFieldRef = useRef<HTMLElement | null>(null);
   const isOverHintRef = useRef(false);
@@ -71,8 +67,10 @@ const FormHint: FC<FormHintProps> = ({ onOpen }) => {
       const el = e.target as HTMLElement;
       if (!el?.matches?.(FORM_SELECTORS)) return;
 
+      // 搜索框字段不显示 tag，其余表单字段显示 Auto-fill
+      if (detectFormType(el) === "search") return;
+
       currentFieldRef.current = el;
-      setFormType(detectFormType(el));
       const rect = el.getBoundingClientRect();
       const OFFSET = 12;
       const HINT_W = 120;
@@ -135,13 +133,10 @@ const FormHint: FC<FormHintProps> = ({ onOpen }) => {
     };
 
     const onClick = () => {
-      const el = currentFieldRef.current;
-      if (!el) return;
-      const type = detectFormType(el);
-      //const label = el.getAttribute("placeholder") ?? el.getAttribute("aria-label") ?? (el as HTMLInputElement).name ?? type;
+      if (!currentFieldRef.current) return;
       setHint(null);
       currentFieldRef.current = null;
-      onOpen(type);
+      onOpen("form");
     };
 
     el.addEventListener("mouseenter", onEnter);
@@ -172,8 +167,8 @@ const FormHint: FC<FormHintProps> = ({ onOpen }) => {
             cursor: "pointer",
             pointerEvents: "auto"
           }}
-          className="select-none whitespace-nowrap rounded-md border border-[#FF641E]/20 bg-white/90 px-2.5 py-1 text-sm text-[#FF641E] shadow-sm backdrop-blur-sm">
-          {HINT_LABELS[formType]}
+          className="select-none whitespace-nowrap rounded-md border border-(--ai-primary)/20 bg-(--ai-background)/90 px-2.5 py-1 text-sm text-(--ai-primary) shadow-sm backdrop-blur-sm">
+          {HINT_LABEL}
         </motion.div>
       )}
     </AnimatePresence>

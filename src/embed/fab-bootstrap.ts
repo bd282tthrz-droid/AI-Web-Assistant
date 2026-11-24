@@ -4,13 +4,15 @@
 //
 // 核心包 CSS/JS 文件与脚本同目录，通过 scriptSrc 推导 URL
 
-const CONTAINER_ID = "web-assistant-shadow-host";
+import { DEFAULT_THEME, type ThemeConfig } from "@/constants/theme";
+import { CONTAINER_ID, FAB_STYLES, ASSISTANT_ICON } from "./fab-assets";
+
 const MOUNT_ID = "web-assistant-mount";
 const PORTAL_ID = "confirm-portal";
 const CORE_LOADED_FLAG = "__web_assistant_core_loaded";
 
 // 核心包版本（与 package.json 同步，发布新版本时更新；用于 core 资源 URL ?v= 强破缓存）
-const CORE_VERSION = "0.0.18";
+const CORE_VERSION = "0.0.21";
 
 // 在模块顶层捕获脚本 URL（同步 <script> 执行时 document.currentScript 可靠）
 const scriptSrc = (document.currentScript as HTMLScriptElement | null)?.src ?? "";
@@ -24,71 +26,12 @@ try {
   if (suggestionsRaw) userConfig.suggestions = JSON.parse(suggestionsRaw);
   const devRaw = script?.dataset.assistantDev;
   if (devRaw !== undefined) userConfig.dev = devRaw;
+  const themeRaw = script?.dataset.assistantTheme;
+  if (themeRaw) userConfig.theme = JSON.parse(themeRaw);
 } catch {
   console.warn("[web-assistant] data-* attribute parse failed, check the format (use double quotes)");
 }
 (globalThis as unknown as Record<string, unknown>).__web_assistant_config__ = userConfig;
-
-// FAB 按钮样式
-const FAB_STYLES = `
-  #${CONTAINER_ID} {
-    all: initial;
-  }
-  #${CONTAINER_ID} * {
-    box-sizing: border-box;
-  }
-  .fab-button {
-    position: fixed;
-    bottom: 24px;
-    right: 24px;
-    z-index: 2147483647;
-    width: 56px;
-    height: 56px;
-    border-radius: 50%;
-    border: none;
-    background: #FF641E;
-    color: white;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 4px 16px rgba(255, 100, 30, 0.3);
-    transition: transform 0.2s ease, opacity 0.2s ease;
-    font-size: 24px;
-    line-height: 1;
-  }
-  .fab-button:hover {
-    transform: scale(1.05);
-  }
-  .fab-button:active {
-    transform: scale(0.95);
-  }
-  .fab-loading {
-    position: fixed;
-    bottom: 24px;
-    right: 24px;
-    z-index: 2147483647;
-    width: 56px;
-    height: 56px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .fab-spinner {
-    width: 24px;
-    height: 24px;
-    border: 3px solid rgba(255, 100, 30, 0.2);
-    border-top-color: #FF641E;
-    border-radius: 50%;
-    animation: fab-spin 0.8s linear infinite;
-  }
-  @keyframes fab-spin {
-    to { transform: rotate(360deg); }
-  }
-`;
-
-// SVG 图标（消息气泡 + Sparkle）
-const ASSISTANT_ICON = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M8 12h.01"/><path d="M12 12h.01"/><path d="M16 12h.01"/><path d="M18 3 L18.5 6.5 L22 7 L18.5 7.5 L18 11 L17.5 7.5 L14 7 L17.5 6.5 Z"/></svg>`;
 
 const init = () => {
   if (document.getElementById(CONTAINER_ID)) return;
@@ -100,6 +43,19 @@ const init = () => {
   document.body.appendChild(host);
 
   const shadowRoot = host.attachShadow({ mode: "open" });
+
+  // 注入主题色 CSS 变量（FAB 按钮 / 核心包样式消费 var(--ai-*)）
+  // ShadowRoot 无 style 属性，改用 <style> 元素以 :host 定义变量，级联至内部所有元素
+  const theme = { ...DEFAULT_THEME, ...(userConfig.theme as Partial<ThemeConfig> | undefined) };
+  const themeStyle = document.createElement("style");
+  themeStyle.textContent = `:host {
+  --ai-primary: ${theme.primary};
+  --ai-primary-content: ${theme.onPrimary};
+  --ai-background: ${theme.background};
+  --ai-foreground: ${theme.foreground};
+  --ai-muted: ${theme.muted};
+}`;
+  shadowRoot.appendChild(themeStyle);
 
   // 2. 注入 FAB 样式
   const styleEl = document.createElement("style");
@@ -166,71 +122,6 @@ const init = () => {
   };
 
   fabButton.addEventListener("click", loadCore);
-
-  // ── 鼠标跟随浮标 ──
-  const hintEl = document.createElement("div");
-  hintEl.textContent = "❓ Ask AI";
-  hintEl.style.cssText =
-    "position:fixed;z-index:2147483646;pointer-events:auto;" +
-    "opacity:0;font-size:13px;color:#FF641E;" +
-    "background:rgba(255,255,255,0.85);padding:2px 8px;border-radius:4px;" +
-    "white-space:nowrap;transition:opacity 0.2s;user-select:none;" +
-    "cursor:pointer;";
-  shadowRoot.appendChild(hintEl);
-
-  let mouseTimer: number | null = null;
-  let lastX = -100,
-    lastY = -100;
-  let isOverHint = false;
-
-  // 鼠标进入浮标 → 不隐藏
-  hintEl.addEventListener("mouseenter", () => {
-    isOverHint = true;
-    if (mouseTimer !== null) clearTimeout(mouseTimer);
-  });
-
-  // 鼠标离开浮标 → 800ms 后隐藏
-  hintEl.addEventListener("mouseleave", () => {
-    isOverHint = false;
-    if (mouseTimer !== null) clearTimeout(mouseTimer);
-    if (hintEl.style.opacity === "0") return;
-    mouseTimer = window.setTimeout(() => {
-      hintEl.style.opacity = "0";
-    }, 400);
-  });
-
-  document.addEventListener("mousemove", (e) => {
-    lastX = e.clientX;
-    lastY = e.clientY;
-    if (mouseTimer !== null) clearTimeout(mouseTimer);
-    // 忽略浮标之外的其他 Shadow DOM 子元素事件
-    if (!isOverHint && e.target !== hintEl && !hintEl.contains(e.target as Node) && shadowRoot.contains(e.target as Node)) return;
-
-    // 鼠标在浮标上 → 不触发任何计时
-    if (isOverHint) return;
-
-    if (hintEl.style.opacity === "0") {
-      // 浮标隐藏 → 1s 无移动 → 显示
-      mouseTimer = window.setTimeout(() => {
-        if ((globalThis as Record<string, unknown>)[CORE_LOADED_FLAG]) return;
-        hintEl.style.left = `${lastX + 15}px`;
-        hintEl.style.top = `${lastY + 15}px`;
-        hintEl.style.opacity = "0.7";
-      }, 600);
-    } else {
-      // 浮标显示 → 400ms 无移动 → 隐藏
-      mouseTimer = window.setTimeout(() => {
-        hintEl.style.opacity = "0";
-      }, 400);
-    }
-  });
-
-  hintEl.addEventListener("click", (e) => {
-    e.stopPropagation();
-    if (mouseTimer !== null) clearTimeout(mouseTimer);
-    hintEl.style.opacity = "0";
-    loadCore();
-  });
 
   // 7. 将 mountPoint、portalTarget、template 加入 DOM（但 mountPoint 隐藏）
   mountPoint.appendChild(portalTarget);

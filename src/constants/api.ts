@@ -12,7 +12,10 @@ export const API_ENDPOINTS = {
   DIFY_DELETE_CONVERSATION: (conversationId: string) => `https://dify.app.hicloudapp.com/v1/conversations/${conversationId}`,
 
   // 本地 Agent 接口（ai-sdk Data Stream 协议，支持流式 + tool 回传）
-  LOCAL_AGENT_CHAT: "/local/api/ai/chat/demo"
+  LOCAL_AGENT_CHAT: "/local/api/ai/chat/demo",
+
+  // 宿主询价表单提交路径（表单无 action 时兜底，同源）
+  HOST_INQUIRY_PATH: "/inquiry/"
 } as const;
 
 // Dify 连接配置

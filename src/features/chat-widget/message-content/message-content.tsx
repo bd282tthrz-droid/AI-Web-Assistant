@@ -3,11 +3,9 @@ import { useAuiState } from "@assistant-ui/store";
 import { type FC } from "react";
 import { StreamingText } from "@/components/assistant-ui/elements/streaming-text";
 import Thinking from "@/components/thinking";
-import { createDebugLogger } from "@/utils/debug-log";
 
 // ── UserText ──
 // 模块级命名组件，引用稳定，不被 MessagePrimitive.Parts 反复卸载/挂载
-const debugLog = createDebugLogger("[MessageContent]");
 
 const UserText: FC = () => (
   <div className="pre-line-clamp-2">
@@ -52,12 +50,14 @@ const TOOL_LABELS: Record<string, string> = {
 
 type ActionResult = { readonly message?: string; readonly success?: boolean };
 
-const ToolCallFallback: FC<ToolCallMessagePartProps<Record<string, unknown>, ActionResult>> = ({ toolName, result }) => {
+const ToolCallFallback: FC<ToolCallMessagePartProps> = ({ toolName, result }) => {
   const label = TOOL_LABELS[toolName] ?? `Execute ${toolName}`;
-  if (result) {
-    return <div className="mt-2 text-sm text-[#3C5F32]/80">{result.success ? `${label} completed` : result.message ?? `${label} failed`}</div>;
+  // assistant-ui 注入的 part result 类型是 unknown，运行时收窄为本地形状
+  const fallbackResult = result as ActionResult | undefined;
+  if (fallbackResult) {
+    return <div className="mt-2 text-sm text-(--ai-background)/80">{fallbackResult.success ? `${label} completed` : fallbackResult.message ?? `${label} failed`}</div>;
   }
-  return <div className="mt-2 text-sm text-[#3C5F32]/60">{label}...</div>;
+  return <div className="mt-2 text-sm text-(--ai-background)/60">{label}...</div>;
 };
 
 // ── MessageContent ──

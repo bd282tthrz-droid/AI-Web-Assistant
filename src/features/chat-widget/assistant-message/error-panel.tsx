@@ -20,8 +20,8 @@ const ErrorPanel: FC<ErrorPanelProps> = ({ turnId }) => {
   if (!error) return null;
 
   return (
-    <ErrorPrimitive.Root className="mb-3 rounded-lg border border-[#FF641E]/30 bg-[#FF641E]/10 px-3 py-2">
-      <ErrorPrimitive.Message className="text-sm text-[#FF641E]">
+    <ErrorPrimitive.Root className="mb-3 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2">
+      <ErrorPrimitive.Message className="text-sm text-red-500">
         ❌ {error}
       </ErrorPrimitive.Message>
     </ErrorPrimitive.Root>

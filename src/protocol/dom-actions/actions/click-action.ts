@@ -1,4 +1,4 @@
-import type { ActionResult, ActionParams } from "@/features/action-executor/action-types";
+import type { ActionResult, ActionParams } from "@/protocol/dom-actions/action-types";
 
 // 点击元素 Action
 // 用于加购物车、点链接、提交按钮等场景

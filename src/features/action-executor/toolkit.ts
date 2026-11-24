@@ -1,7 +1,7 @@
 import { defineToolkit } from "@assistant-ui/react";
 import { z } from "zod";
 import { executeAction } from "./action-executor";
-import type { ActionResult } from "./action-types";
+import type { ActionResult } from "@/protocol/dom-actions/action-types";
 import ConfirmToolUI from "@/features/chat-widget/tool-ui/confirm-tool-ui";
 import FrontendToolUI from "@/features/chat-widget/tool-ui/frontend-tool-ui";
 // Assistant UI 官方工具注册

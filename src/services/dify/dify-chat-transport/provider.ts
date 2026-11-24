@@ -3,6 +3,8 @@ import { DIFY_CONFIG } from "@/constants/api";
 import { createDebugLogger } from "@/utils/debug-log";
 import { getCurrentTurnId, useTurnStore } from "../turn-store";
 import { useNodeProgress } from "../node-progress-store";
+import { usePendingTurnStore } from "../pending-turn-store";
+import { setConversationId } from "../dify-conversation";
 
 // 从 DIFY_CHAT_MESSAGES 端点 URL 提取 base URL（与旧代码使用同一端点）
 const DIFY_BASE_URL = DIFY_CONFIG.BASE_URL;
@@ -72,6 +74,12 @@ export const difyProvider = createDifyProvider({
                 try {
                   const evt = JSON.parse(line.slice(5).trim());
                   // node_started 添加进度节点
+                  if (evt.event === "workflow_started") {
+                    usePendingTurnStore.getState().setPending({ workflowRunId: evt.workflow_run_id });
+                    // 提前落盘 conversation_id（workflow_started 首帧即有）：
+                    // 首次使用中途刷新也能恢复历史，无需等 finalStep
+                    if (evt.conversation_id) setConversationId(evt.conversation_id);
+                  }
                   if (evt.event === "node_started" && evt.data?.title) {
                     //debugLog.log("[node_started]", evt.data?.title);
                     useNodeProgress.getState().addNode(evt.data.title);

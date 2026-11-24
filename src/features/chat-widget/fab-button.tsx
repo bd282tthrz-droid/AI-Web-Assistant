@@ -13,10 +13,10 @@ interface FabButtonProps {
 
 const FabButton: FC<FabButtonProps> = ({ isOpen, onToggle, badgeCount }) => {
   return (
-    <div className="fixed bottom-6 right-6 z-1">
+    <div className="fixed bottom-[calc(var(--spacing)*6+env(safe-area-inset-bottom))] right-6 z-1">
       {!isOpen && (
         <motion.div
-          className="pointer-events-none absolute inset-0 rounded-full bg-[#FF641E]"
+          className="pointer-events-none absolute inset-0 rounded-full bg-(--ai-primary)"
           animate={{
             scale: [1, 1.25, 1],
             opacity: [0.4, 0, 0.4]
@@ -33,7 +33,7 @@ const FabButton: FC<FabButtonProps> = ({ isOpen, onToggle, badgeCount }) => {
         variant="primary"
         onPress={onToggle}
         aria-label={isOpen ? "Close AI Assistant" : "Open AI Assistant"}
-        className={`relative h-14 w-14 rounded-full bg-[#FF641E] text-white shadow-lg shadow-[#FF641E]/30 transition-transform hover:scale-105 hover:bg-[#FF641E]/90 ${
+        className={`relative h-14 w-14 rounded-full bg-(--ai-primary) text-(--ai-primary-content) shadow-lg shadow-(--ai-primary)/30 transition-transform hover:scale-105 hover:bg-(--ai-primary)/90 ${
           !isOpen ? "[&_svg]:h-7 [&_svg]:w-7" : ""
         }`}>
         <div className="relative">

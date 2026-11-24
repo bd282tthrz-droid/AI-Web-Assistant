@@ -36,17 +36,17 @@ const ChatComposer: FC = () => {
 
   return (
     <>
-      <ComposerPrimitive.Root className="flex items-end gap-2 border-t border-white/10 bg-[#3C5F32]/40 p-3 backdrop-blur-lg">
+      <ComposerPrimitive.Root className="flex items-end gap-2 border-t border-white/10 bg-(--ai-background)/40 p-3 pb-[calc(var(--spacing)*3+env(safe-area-inset-bottom))] backdrop-blur-lg">
         <ComposerPrimitive.Input
           {...history}
           placeholder="Type a message..."
           submitMode="enter"
-          className="flex-1 resize-none rounded-lg border border-[#F5D2AF]/40 bg-[#3C5F32] px-3 py-2 text-sm text-[#F5D2AF] outline-none placeholder:text-[#F5D2AF]/50"
+          className="flex-1 resize-none rounded-lg border border-(--ai-foreground)/40 bg-(--ai-background) px-3 py-2 text-sm text-(--ai-foreground) outline-none placeholder:text-(--ai-foreground)/50"
           rows={1}
         />
         <SubmitButton />
       </ComposerPrimitive.Root>
-      <p className="px-3 pt-0 text-center text-[12px] text-[#F5D2AF]/40 bg-[#3C5F32]/40 p-3 backdrop-blur-lg leading-tight">
+      <p className="px-3 pt-0 pb-[calc(var(--spacing)*3+env(safe-area-inset-bottom))] text-center text-[12px] leading-tight text-(--ai-foreground)/40 bg-(--ai-background)/40 backdrop-blur-lg">
         AI-generated content is for reference only. Please verify important information.
       </p>
     </>

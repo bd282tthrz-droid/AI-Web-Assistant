@@ -24,7 +24,7 @@ const TypewriterIntro: FC<TypewriterIntroProps> = ({ onTypingDone }) => {
   }, [isTyping, onTypingDone]);
 
   return (
-    <p className="min-h-[1.5em] w-full text-[#F5D2AF]/80">
+    <p className="min-h-[1.5em] w-full text-(--ai-foreground)/80">
       {deferredData}
       {isTyping && <span className="ml-0.5 animate-pulse">|</span>}
     </p>

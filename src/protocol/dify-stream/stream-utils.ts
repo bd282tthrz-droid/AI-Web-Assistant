@@ -1,7 +1,4 @@
 import type { TextStreamPart, UIMessageChunk } from "ai";
-import { TOOL_DEFINITIONS_JSON } from "@/features/action-executor/action-tools";
-import { buildSharedContextInputs } from "@/hooks/assistant-core";
-import { APP_ENV } from "@/constants/api";
 import type { DebugLogger } from "@/utils/debug-log";
 
 // 创建错误流：返回只包含错误文本的 UIMessageChunk 流
@@ -14,19 +11,6 @@ export const createErrorStream = (errorText: string): ReadableStream<UIMessageCh
       controller.close();
     }
   });
-};
-
-// 构建 Dify inputs：页面上下文 + 工具定义 + 宿主环境标识
-export const buildDifyInputs = (): Record<string, string> => {
-  const contextInputs = buildSharedContextInputs();
-  const config = (globalThis as unknown as Record<string, unknown>).__web_assistant_config__ as Record<string, unknown> | undefined;
-  const dev = config?.dev as string | undefined;
-
-  return {
-    ...contextInputs,
-    tools: TOOL_DEFINITIONS_JSON,
-    dev: dev ?? APP_ENV.DIFY_DEV
-  };
 };
 
 // 创建日志 TransformStream：按 chunk.type 映射表打印调试信息
@@ -88,7 +72,7 @@ export const createLogTransform = (logger: DebugLogger) =>
 // 创建工具调用去重流
 // dify-ai-provider 在两个事件处理中都会调用 parseToolCalls 生成工具调用 chunks
 // 导致同一工具调用被输出两次（toolInputId 不同但 toolName + input 相同）
-export const createDedupTransform = (logger: DebugLogger) => {
+export const createDedupTransform = (_logger: DebugLogger) => {
   let hasSeenAnyToolStart = false;
   const duplicateToolCallIds = new Set<string>();
   const seenToolCallKeys = new Set<string>();

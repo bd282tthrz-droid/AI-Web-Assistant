@@ -1,10 +1,7 @@
 import type { ActionResult, ActionParams } from "../action-types";
-import { createDebugLogger } from "@/utils/debug-log";
 
 // 高亮元素 Action
 // 用于引导用户关注页面特定区域
-
-const debugLog = createDebugLogger("[highlight-action]");
 
 // 高亮样式类名
 const HIGHLIGHT_CLASS = "ai-assistant-highlight";
@@ -51,7 +48,7 @@ export const executeHighlight = async (params: ActionParams): Promise<ActionResu
 
     // 滚动前：目标位置 & 视口信息（排查滚动是否生效）
     const rect = element.getBoundingClientRect();
-    debugLog.log("[executeHighlight] before scroll", {
+    console.log("[executeHighlight] before scroll", {
       tag: element.tagName,
       id: element.id,
       cls: element.className,
@@ -67,7 +64,7 @@ export const executeHighlight = async (params: ActionParams): Promise<ActionResu
 
     // 滚动后：对比 scrollY / rect，确认滚动是否实际发生
     const rectAfter = element.getBoundingClientRect();
-    debugLog.log("[executeHighlight] after scroll", {
+    console.log("[executeHighlight] after scroll", {
       scrollY: window.scrollY,
       rectAfter: { top: rectAfter.top, bottom: rectAfter.bottom }
     });

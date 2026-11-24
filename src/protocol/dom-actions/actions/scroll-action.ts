@@ -1,4 +1,4 @@
-import type { ActionResult, ActionParams } from "@/features/action-executor/action-types";
+import type { ActionResult, ActionParams } from "@/protocol/dom-actions/action-types";
 
 // 滚动 Action
 // 支持滚动到指定元素或页面特定位置

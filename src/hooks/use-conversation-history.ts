@@ -5,6 +5,7 @@ import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { UIMessage } from "ai";
 import { getConversationId } from "@/services/dify/dify-conversation";
+import { getPendingTurnSync, usePendingTurnStore } from "@/services/dify/pending-turn-store";
 import { fetchConversationMessages } from "@/services/dify/dify-api";
 import { useDifyMessageStore } from "@/services/dify/dify-message-store";
 import { createDebugLogger } from "@/utils/debug-log";
@@ -31,6 +32,16 @@ export const useConversationHistory = (): {
 
   // 渲染阶段写入 store，AssistantMessage 挂载时通过订阅读到最新值
   if (conversationId && data?.data) {
+    // 该回合已入库（历史可恢复）→ 清除断点续传凭证
+    const p = getPendingTurnSync();
+    if (p) {
+      // 判据：该回合的 assistant 回复（answer）是否非空 = 是否真正完成
+      // 注意：query 发出即入历史（answer 为空），不能用"历史里有没有"判断
+      const row = data.data.find((r) => Math.abs((r.created_at ?? 0) - p.sentAt / 1000) < 60);
+      const completed = !!row?.answer;
+      debugLog.log("[pending-turn] history check", { hasPending: true, completed, rows: data.data.length });
+      if (completed) usePendingTurnStore.getState().clearPending();
+    }
     const store = useDifyMessageStore.getState();
     for (const row of data.data) {
       if (!row.id) continue;
@@ -49,7 +60,13 @@ export const useConversationHistory = (): {
     const messages: MessageRepo["messages"] = [];
     let parentId: string | null = null;
 
+    // 断点续传凭证（构建时判断哪些行属于"未完成回合"）
+    const pending = getPendingTurnSync();
+    let pendingRowFound = false;
+
     for (const [index, row] of data.data.entries()) {
+      const isPendingTurn = !!pending && Math.abs((row.created_at ?? 0) - pending.sentAt / 1000) < 60;
+      if (isPendingTurn) pendingRowFound = true;
       for (const [role, text] of [
         ["user", row.query],
         ["assistant", row.answer]
@@ -57,17 +74,35 @@ export const useConversationHistory = (): {
         if (!text) continue;
 
         const id = `${conversationId}:${row.id ?? index}:${role}`;
+        // 未完成回合：query 已入历史但 answer 为空 → user 消息标 isPending（下方显示 Resume）
+        const isUnfinishedUser = role === "user" && isPendingTurn && !row.answer;
         messages.push({
           message: {
             id,
             role,
             parts: [{ type: "text", text }],
-            metadata: { custom: { isHistory: true } }
+            metadata: { custom: { isHistory: true, ...(isUnfinishedUser && { isPending: true }) } }
           } as UIMessage,
           parentId
         });
         parentId = id;
       }
+    }
+
+    // 兜底：历史完全未含该回合 → 附加幽灵 user 消息（重开时手动 Resume）
+    if (pending?.userText && !pendingRowFound) {
+      debugLog.log("[pending-turn] repo build ghost", { sentAt: pending.sentAt, hasRunId: pending.workflowRunId != null });
+      const ghostId = `pending-${pending.sentAt}`;
+      messages.push({
+        message: {
+          id: ghostId,
+          role: "user",
+          parts: [{ type: "text", text: pending.userText }],
+          metadata: { custom: { isHistory: true, isPending: true } }
+        } as UIMessage,
+        parentId
+      });
+      parentId = ghostId;
     }
 
     const repo = { messages, headId: parentId ?? undefined };

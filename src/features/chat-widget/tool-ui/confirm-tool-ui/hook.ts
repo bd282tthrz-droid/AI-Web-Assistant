@@ -1,7 +1,7 @@
 // 确认工具面板逻辑
 import { useState, useCallback, useMemo } from "react";
 import type { ToolCallMessagePartProps } from "@assistant-ui/react";
-import type { ActionResult, ActionCall } from "@/features/action-executor/action-types";
+import type { ActionResult, ActionCall } from "@/protocol/dom-actions/action-types";
 import { executeAction } from "@/features/action-executor/action-executor";
 import { ToolResponse } from "assistant-stream";
 import type { ReadonlyJSONValue } from "assistant-stream/utils";

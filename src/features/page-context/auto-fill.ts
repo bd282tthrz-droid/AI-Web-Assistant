@@ -3,9 +3,9 @@
 // 供页面总结卡片的 Fill inquiry form 及其他入口（Auto-fill 等）复用同一个填表实现
 
 import { findInquiryForm, findVisibleForm, findEmptyField, type FieldKind } from "./inquiry-form";
-import { executeHighlight } from "@/features/action-executor/actions/highlight-action";
-import { executeFillField } from "@/features/action-executor/actions/fill-field-action";
-import { animateFill } from "@/features/action-executor/form-actions/field-animator";
+import { executeHighlight } from "@/protocol/dom-actions/actions/highlight-action";
+import { executeFillField } from "@/protocol/dom-actions/actions/fill-field-action";
+import { animateFill } from "@/protocol/dom-actions/form-actions/field-animator";
 import type { UserProfile } from "@/services/dify/user-profile-store";
 
 export interface FieldFillDetail {
@@ -32,7 +32,12 @@ export const autoFillInquiryForm = async (profile: UserProfile): Promise<AutoFil
   // ② 滚动 + 高亮（复用 highlight-action）
   await executeHighlight({ element: form });
 
-  // ③ 逐字段填充：读取表单内真实元素，有用户信息且字段为空才填
+  // ③ 未保存 email（询价关键字段）时：仅定位表单，不执行任何填充
+  if (!profile.email) {
+    return { located: true, form, fieldsFilled: 0, details: [] };
+  }
+
+  // ④ 逐字段填充：读取表单内真实元素，有用户信息且字段为空才填
   const attempts: Array<[FieldKind, string]> = [
     ["email", profile.email ?? ""],
     ["name", profile.name ?? ""],

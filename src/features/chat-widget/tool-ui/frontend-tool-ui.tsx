@@ -1,6 +1,6 @@
 import { ICONS } from "@/constants/icon";
 import type { ToolCallMessagePartProps } from "@assistant-ui/react";
-import type { ActionResult } from "@/features/action-executor/action-types";
+import type { ActionResult } from "@/protocol/dom-actions/action-types";
 
 // frontend tool 的参数类型（联合所有 frontend 工具的参数）
 interface FrontendToolArgs {
@@ -30,10 +30,10 @@ const FrontendToolUI = ({ toolName, args, result, status }: ToolCallMessagePartP
   // 执行中
   if (statusType === "running") {
     return (
-      <div className="mt-2 flex items-center gap-2 rounded-lg border border-[#3C5F32]/15 bg-[#F5D2AF]/60 px-3 py-2 text-sm text-[#3C5F32]">
-        <ICONS.loading className="animate-spin shrink-0 text-[#FF641E]" size={14} />
+      <div className="mt-2 flex items-center gap-2 rounded-lg border border-(--ai-background)/15 bg-(--ai-foreground)/60 px-3 py-2 text-sm text-(--ai-background)">
+        <ICONS.loading className="animate-spin shrink-0 text-(--ai-primary)" size={14} />
         <span className="font-medium">{label}</span>
-        {args.value && <span className="text-[#3C5F32]/60">→ {args.value}</span>}
+        {args.value && <span className="text-(--ai-background)/60">→ {args.value}</span>}
       </div>
     );
   }
@@ -44,13 +44,13 @@ const FrontendToolUI = ({ toolName, args, result, status }: ToolCallMessagePartP
     const message = result?.message ?? "Completed";
 
     return (
-      <div className="mt-2 rounded-lg border border-[#3C5F32]/15 bg-[#F5D2AF]/60 px-3 py-2 text-sm">
+      <div className="mt-2 rounded-lg border border-(--ai-background)/15 bg-(--ai-foreground)/60 px-3 py-2 text-sm">
         <div className="flex items-center gap-2">
           {isSuccess
-            ? <ICONS.success className="shrink-0 text-[#3C5F32]" size={14} />
-            : <ICONS.error className="shrink-0 text-[#FF641E]" size={14} />
+            ? <ICONS.success className="shrink-0 text-(--ai-background)" size={14} />
+            : <ICONS.error className="shrink-0 text-red-500" size={14} />
           }
-          <span className={isSuccess ? "text-[#3C5F32]" : "text-[#FF641E]"}>
+          <span className={isSuccess ? "text-(--ai-background)" : "text-red-500"}>
             {message}
           </span>
         </div>
@@ -60,7 +60,7 @@ const FrontendToolUI = ({ toolName, args, result, status }: ToolCallMessagePartP
 
   // 默认状态
   return (
-    <div className="mt-2 flex items-center gap-2 rounded-lg border border-[#3C5F32]/10 bg-[#F5D2AF]/40 px-3 py-2 text-sm text-[#3C5F32]/60">
+    <div className="mt-2 flex items-center gap-2 rounded-lg border border-(--ai-background)/10 bg-(--ai-foreground)/40 px-3 py-2 text-sm text-(--ai-background)/60">
       <ICONS.wandMagic className="shrink-0" size={14} />
       <span>{label}</span>
     </div>

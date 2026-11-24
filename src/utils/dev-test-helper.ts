@@ -1,6 +1,6 @@
-import { parseActionsFromMessage, stripActionBlocks, hasActionBlock } from '@/features/action-executor/action-parser'
+import { parseActionsFromMessage, stripActionBlocks, hasActionBlock } from '@/protocol/dom-actions/action-parser'
 import { executeAction } from '@/features/action-executor/action-executor'
-import type { ActionCall } from '@/features/action-executor/action-types'
+import type { ActionCall } from '@/protocol/dom-actions/action-types'
 
 // 开发测试辅助工具
 // 暴露到 window 上用于浏览器手动测试 action 解析与执行

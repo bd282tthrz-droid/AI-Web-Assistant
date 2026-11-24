@@ -14,7 +14,7 @@ const StreamingText: FC<StreamingTextProps> = ({ streaming }) => {
       {streaming && (
         <span
           aria-hidden
-          className="-mb-0.5 ml-0.5 inline-block h-4 w-0.5 animate-pulse rounded-full bg-[#FF641E] align-text-bottom"
+          className="-mb-0.5 ml-0.5 inline-block h-4 w-0.5 animate-pulse rounded-full bg-(--ai-primary) align-text-bottom"
         />
       )}
     </span>

@@ -53,7 +53,7 @@ const styles = {
     alignItems: "center",
     width: "100%",
     fontSize: "14px",
-    color: "#F26623"
+    color: "var(--ai-primary)"
   },
   text: {
     letterSpacing: "1px"
@@ -61,7 +61,7 @@ const styles = {
   cursor: {
     marginLeft: "2px",
     animation: "blink 0.4s infinite",
-    color: "#F26623"
+    color: "var(--ai-primary)"
   }
 };
 

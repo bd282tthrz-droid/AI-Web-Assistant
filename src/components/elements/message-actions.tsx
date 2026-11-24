@@ -2,10 +2,11 @@
 
 import type { ComponentProps } from "react";
 import { CheckIcon, CopyIcon, EllipsisIcon, RefreshCwIcon, ThumbsDownIcon, ThumbsUpIcon } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils/cn";
+import type { Reaction } from "@/domain/feedback";
 import { ghostButton, iconSwap, iconSwapIn, iconSwapOut } from "./surfaces";
 
-export type Reaction = "up" | "down" | null;
+export type { Reaction };
 
 export interface MessageActionsProps extends Omit<ComponentProps<"div">, "children"> {
   copied: boolean;

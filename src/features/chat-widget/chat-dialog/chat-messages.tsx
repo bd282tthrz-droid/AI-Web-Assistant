@@ -9,9 +9,6 @@ import TypewriterIntro from "./typewriter-intro";
 import InfoCard from "./info-card";
 import SuggestionList from "./suggestion-list";
 
-import { createDebugLogger } from "@/utils/debug-log";
-const debugLog = createDebugLogger("[chat-messages]");
-
 // 助手消息 wrapper：查询 messageId → turnId 映射并传入 AssistantMessage
 const AssistantMessageWithTurn: FC<{ readonly messageId: string; readonly keyIndex: number }> = ({ messageId, keyIndex }) => {
   const turnId = useTurnStore((s) => s.messageTurnMap[messageId]);
@@ -48,7 +45,7 @@ const ChatMessages: FC = () => {
       </ThreadPrimitive.Viewport>
 
       <AuiIf condition={(s) => s.thread.isEmpty}>
-        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-4 px-4 text-[#F5D2AF]/60">
+        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-4 px-4 text-(--ai-foreground)/60">
           <TwitchIcon loop={true} size={32} />
           <TypewriterIntro onTypingDone={handleTypingDone} />
           <SuggestionList visible={showSuggestions} />

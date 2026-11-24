@@ -1,13 +1,13 @@
-import { resolveElement } from "./action-resolver";
-import { executeClick } from "./actions/click-action";
-import { executeFill } from "./actions/fill-action";
-import { executeFillField } from "./actions/fill-field-action";
-import { executeSubmitForm } from "./actions/submit-form-action";
-import { executeScroll } from "./actions/scroll-action";
-import { executeNavigate } from "./actions/navigate-action";
-import { executeHighlight } from "./actions/highlight-action";
-import { batchFillFields } from "./form-actions";
-import type { ActionCall, ActionResult, ActionParams } from "./action-types";
+import { resolveElement } from "@/protocol/dom-actions/action-resolver";
+import { executeClick } from "@/protocol/dom-actions/actions/click-action";
+import { executeFill } from "@/protocol/dom-actions/actions/fill-action";
+import { executeFillField } from "@/protocol/dom-actions/actions/fill-field-action";
+import { executeSubmitForm } from "@/protocol/dom-actions/actions/submit-form-action";
+import { executeScroll } from "@/protocol/dom-actions/actions/scroll-action";
+import { executeNavigate } from "@/protocol/dom-actions/actions/navigate-action";
+import { executeHighlight } from "@/protocol/dom-actions/actions/highlight-action";
+import { batchFillFields } from "@/protocol/dom-actions/form-actions";
+import type { ActionCall, ActionResult, ActionParams } from "@/protocol/dom-actions/action-types";
 import { createDebugLogger } from "@/utils/debug-log";
 import { invalidatePageContextCache } from "@/features/page-context/page-context-extractor";
 
