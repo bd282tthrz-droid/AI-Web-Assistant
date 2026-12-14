@@ -19,7 +19,7 @@ export interface MessageActionsProps extends Omit<ComponentProps<"div">, "childr
   onMore?: () => void;
 }
 
-export function MessageActions({
+export const MessageActions = ({
   copied,
   reaction,
   regenerating,
@@ -30,7 +30,7 @@ export function MessageActions({
   helpful = true,
   className,
   ...props
-}: MessageActionsProps) {
+}: MessageActionsProps) => {
   const buttonClassName = cn(ghostButton, "size-7", className);
 
   return (

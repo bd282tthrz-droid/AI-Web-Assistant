@@ -5,7 +5,7 @@ import { ArrowRightIcon, SquareIcon } from "lucide-react";
 import { cn } from "@/utils/cn";
 import { field, mono } from "@/components/elements/surfaces";
 
-export function StoppedRun({
+export const StoppedRun = ({
   words,
   reason,
   onContinue,
@@ -20,7 +20,7 @@ export function StoppedRun({
   reason: string;
   onContinue?: () => void;
   onDiscard?: () => void;
-}) {
+}) => {
   return (
     <div
       data-slot="stopped-run"

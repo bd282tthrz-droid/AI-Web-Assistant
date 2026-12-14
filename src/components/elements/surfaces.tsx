@@ -44,11 +44,11 @@ export const live = "text-blue-500 dark:text-blue-400";
 
 export const mono = "font-mono text-[11px] tracking-tight";
 
-export function ShimmerLabel({
+export const ShimmerLabel = ({
   active = true,
   className,
   ...props
-}: ComponentProps<"span"> & { active?: boolean }) {
+}: ComponentProps<"span"> & { active?: boolean }) => {
   return (
     <span
       className={cn(active && "shimmer motion-reduce:animate-none", className)}
@@ -71,7 +71,7 @@ export const codeScroll = "overflow-x-auto";
 
 export const codeSurface = "w-max min-w-full";
 
-export function SwapLabel({
+export const SwapLabel = ({
   active,
   children,
   className,
@@ -79,7 +79,7 @@ export function SwapLabel({
   active: 0 | 1;
   children: [React.ReactNode, React.ReactNode];
   className?: string;
-}) {
+}) => {
   const layers = [useRef<HTMLSpanElement>(null), useRef<HTMLSpanElement>(null)];
   const [width, setWidth] = useState<number | null>(null);
 

@@ -4,22 +4,7 @@ import { Ripple } from "m3-ripple";
 import { ICONS } from "@/constants/icon";
 import type { ToolCallMessagePartProps } from "@assistant-ui/react";
 import type { ActionResult } from "@/protocol/dom-actions/action-types";
-import { useConfirmTool } from "./hook";
-
-// 锚点上下文类型（与 action-types.ts 对齐）
-interface AnchorContext {
-  readonly anchorText: string;
-  readonly targetSelector: string;
-}
-
-// human tool 的参数类型（与 4 维元素定位策略对齐）
-interface ConfirmToolArgs {
-  readonly data_attributes?: string;
-  readonly anchor_context?: AnchorContext | string;
-  readonly text_match?: string;
-  readonly css_selector?: string;
-  readonly url?: string;
-}
+import { type ConfirmToolArgs, useConfirmTool } from "./hook";
 
 const ConfirmToolUI = ({ toolName, args, addResult, result }: ToolCallMessagePartProps<ConfirmToolArgs, ActionResult>) => {
   const {

@@ -7,6 +7,8 @@ export interface PendingTurn {
   readonly conversationId?: string;
   readonly userText: string;
   readonly sentAt: number;
+  /** 是否用户主动发起过续传（区分「中断未点」与「Resume 后等落库」） */
+  readonly resumed?: boolean;
 }
 
 /** 解析续传凭证：空/非法 JSON/形状不符均返回 null */

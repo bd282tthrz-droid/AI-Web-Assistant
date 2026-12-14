@@ -1,6 +1,6 @@
 {
   "name": "@whitenight_5/web-assistant",
-  "version": "0.0.21",
+  "version": "0.0.22",
   "type": "module",
   "files": [
     "dist"
@@ -52,6 +52,7 @@
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-icons": "^5.7.0",
+    "react-markdown": "10.1.0",
     "react-stately": "^3.50.0",
     "react-virtuoso": "^4.18.12",
     "remark-gfm": "^4.0.1",

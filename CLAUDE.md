@@ -73,6 +73,7 @@ v3 API 与 v2 有重大变化，禁止凭记忆使用 v2 写法：
 
 ## 开发规范
 
+- 生成代码前必读 `docs/architecture/frontend-coding-rules.md`（前端编码规则：边界防御 / 每个 await 有出口 / 不可变 / 安全红线 / 禁用清单；写每行前对照秒查表）
 - 组件必须使用箭头函数：`const Component = () => {}`
 - 禁止 any 类型，不确定用 unknown
 - 外部数据用 Zod Schema（src/schemas/），内部类型用 TS 原生

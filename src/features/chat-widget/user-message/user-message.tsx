@@ -20,7 +20,7 @@ const UserMessage: FC = () => {
       <div className="max-w-[80%] rounded-2xl rounded-br-sm bg-(--ai-primary)/85 px-4 py-2.5 text-sm text-(--ai-primary-content) shadow-sm backdrop-blur-sm">
         <MessageContent />
       </div>
-      <MessageActions className="justify-end text-white" copied={isCopied} helpful={false} onCopy={copy} />
+      <MessageActions className="justify-end text-(--ai-foreground)" copied={isCopied} helpful={false} onCopy={copy} />
       {isPending && <PendingResumeCard />}
     </MessagePrimitive.Root>
   );

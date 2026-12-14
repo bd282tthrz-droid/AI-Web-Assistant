@@ -1,33 +1,14 @@
 // 确认工具面板逻辑
 import { useState, useCallback, useMemo } from "react";
 import type { ToolCallMessagePartProps } from "@assistant-ui/react";
-import type { ActionResult, ActionCall } from "@/protocol/dom-actions/action-types";
-import { executeAction } from "@/features/action-executor/action-executor";
 import { ToolResponse } from "assistant-stream";
 import type { ReadonlyJSONValue } from "assistant-stream/utils";
+import { executeAction } from "@/features/action-executor/action-executor";
+import type { ActionResult, ActionCall, AnchorContext } from "@/protocol/dom-actions/action-types";
 import { usePortalTarget } from "@/embed/portal-context";
 
-// 锚点上下文类型（与 action-types.ts 对齐）
-interface AnchorContext {
-  readonly anchorText: string;
-  readonly targetSelector: string;
-}
-
-// human tool 的参数类型（与 4 维元素定位策略对齐）
-interface ConfirmToolArgs {
-  readonly data_attributes?: string;
-  readonly anchor_context?: AnchorContext | string;
-  readonly text_match?: string;
-  readonly css_selector?: string;
-  readonly url?: string;
-  readonly fields?: ReadonlyArray<{
-    readonly css_selector?: string;
-    readonly text_match?: string;
-    readonly data_attributes?: string;
-    readonly anchor_context?: string;
-    readonly value: string;
-  }>;
-}
+// 参数类型派生自 protocol 权威定义（ActionCall.params），两侧保持单一来源
+export type ConfirmToolArgs = ActionCall["params"];
 
 // tool name to English label mapping
 const TOOL_LABEL_MAP: Record<string, string> = {
@@ -36,12 +17,43 @@ const TOOL_LABEL_MAP: Record<string, string> = {
   batch_fill: "Batch Fill Form"
 };
 
-export function useConfirmTool(
+// 解析锚点上下文：外部 AI 输入为 JSON 字符串时安全解析，失败或非字符串则原样/降级
+const parseAnchorContext = (value: AnchorContext | string | undefined): AnchorContext | undefined => {
+  if (typeof value !== "string" || value === "") return value as AnchorContext | undefined;
+  try {
+    const parsed: unknown = JSON.parse(value);
+    return typeof parsed === "object" && parsed !== null ? (parsed as AnchorContext) : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
+// 构建 action description：按参数优先级（navigate → execute → click → operate → 兜底）
+const describeAction = (args: ConfirmToolArgs): string => {
+  if (args.url) return `Navigate to: ${args.url}`;
+  if (args.data_attributes) return `Execute: ${args.data_attributes}`;
+  const context = parseAnchorContext(args.anchor_context);
+  if (context) return `Click: ${context.anchorText}`;
+  if (args.text_match) return `Click: ${args.text_match}`;
+  if (args.css_selector) return `Operate: ${args.css_selector}`;
+  return "Perform page action";
+};
+
+// 批量填充的专属描述（不展示字段明细）
+const describeBatchFill = (args: ConfirmToolArgs): string => {
+  if (!args.fields || args.fields.length === 0) return describeAction(args);
+  const labelNames = args.fields
+    .map((f) => f.text_match ?? f.css_selector?.replace(/^[#.]/, "") ?? "field")
+    .join(", ");
+  return `Fill in the ${labelNames} with the provided details`;
+};
+
+export const useConfirmTool = (
   toolName: string,
   args: ConfirmToolArgs,
   addResult: ToolCallMessagePartProps<ConfirmToolArgs, ActionResult>["addResult"],
   result?: ActionResult
-) {
+) => {
   const portalTarget = usePortalTarget();
   const [isOpen, setIsOpen] = useState(() => result === undefined);
   const [executing, setExecuting] = useState(false);
@@ -61,23 +73,8 @@ export function useConfirmTool(
 
   // 构建 action description 文本
   const description = useMemo(() => {
-    // batch_fill 使用简单文字描述，不展示字段明细
-    if (toolName === "batch_fill" && args.fields && args.fields.length > 0) {
-      const labelNames = args.fields
-        .map((f) => f.text_match ?? f.css_selector?.replace(/^[#.]/, "") ?? "field")
-        .join(", ");
-      return `Fill in the ${labelNames} with the provided details`;
-    }
-
-    const context = typeof args.anchor_context === "string" && args.anchor_context !== "" ? JSON.parse(args.anchor_context).anchorText : args.anchor_context;
-    if (args.url) return `Navigate to: ${args.url}`;
-    if (args.data_attributes) return `Execute: ${args.data_attributes}`;
-    if (context && typeof context === "object") {
-      return `Click: ${context.anchorText}`;
-    }
-    if (args.text_match) return `Click: ${args.text_match}`;
-    if (args.css_selector) return `Operate: ${args.css_selector}`;
-    return "Perform page action";
+    if (toolName === "batch_fill") return describeBatchFill(args);
+    return describeAction(args);
   }, [args, toolName]);
 
   // 用户确认：立即关闭弹窗，异步执行 DOM 操作，结果本地显示

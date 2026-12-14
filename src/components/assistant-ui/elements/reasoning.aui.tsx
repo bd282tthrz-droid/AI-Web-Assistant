@@ -17,7 +17,7 @@ import {
 export type { ReasoningRootProps } from "./reasoning";
 
 /** `ReasoningRoot` with the thread viewport scroll locked during disclosure animations. */
-function ReasoningRoot({ ref, onAnimationStart, ...props }: ReasoningRootProps) {
+const ReasoningRoot = ({ ref, onAnimationStart, ...props }: ReasoningRootProps) => {
   const collapsibleRef = useRef<HTMLDivElement | null>(null);
   const lockScroll = useScrollLock(collapsibleRef, ANIMATION_DURATION);
 
@@ -39,7 +39,7 @@ function ReasoningRoot({ ref, onAnimationStart, ...props }: ReasoningRootProps) 
   );
 
   return <ReasoningRootBase ref={composedRef} onAnimationStart={handleAnimationStart} {...props} />;
-}
+};
 
 const ReasoningImpl: ReasoningMessagePartComponent = () => <MarkdownText />;
 

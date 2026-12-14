@@ -20,8 +20,14 @@ const NodeItem: FC<NodeItemProps> = ({ title, done }) => {
   }, [done]);
 
   return (
-    <div className="flex items-center gap-2 text-sm text-[#325f419f]">
-      <span className="shrink-0">{done ? <ICONS.check className="shrink-0 text-[#325f419f]" size={14} /> : <LoaderIcon ref={loaderRef} size={16} />}</span>
+    <div className="flex items-center gap-2 text-sm text-[color-mix(in_oklab,var(--ai-background)_70%,white)]">
+      <span className="shrink-0">
+        {done ? (
+          <ICONS.check className="shrink-0 text-[color-mix(in_oklab,var(--ai-background)_70%,white)]" size={14} />
+        ) : (
+          <LoaderIcon ref={loaderRef} size={16} />
+        )}
+      </span>
       <span>{title}</span>
     </div>
   );

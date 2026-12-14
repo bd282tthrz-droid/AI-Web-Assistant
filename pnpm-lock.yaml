@@ -98,6 +98,9 @@ importers:
       react-icons:
         specifier: ^5.7.0
         version: 5.7.0(react@19.2.8)
+      react-markdown:
+        specifier: 10.1.0
+        version: 10.1.0(@types/react@19.2.18)(react@19.2.8)
       react-stately:
         specifier: ^3.50.0
         version: 3.50.0(react@19.2.8)

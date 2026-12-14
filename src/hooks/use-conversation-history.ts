@@ -21,6 +21,8 @@ export const useConversationHistory = (): {
   messageRepository: MessageRepo | undefined;
 } => {
   const conversationId = getConversationId();
+  // React 侧订阅 pending，清凭证（落库后）触发下方 useMemo 重算，按钮随之消失
+  const pendingSnapshot = usePendingTurnStore((s) => s.pending);
 
   const { data } = useQuery({
     queryKey: ["conversation-history", conversationId],
@@ -28,19 +30,27 @@ export const useConversationHistory = (): {
     enabled: !!conversationId,
     // 组件卸载后重新挂载时始终重新请求，避免缓存旧 feedback 数据
     refetchOnMount: "always",
+    // 断点续传进行/完成后：凭证仍在 → 轮询历史等待 answer 落库，落库后自动
+    // 触发 clearPending + bumpRestart（在下方落库检测中），线程重建展示完整内容
+    refetchInterval: () => (getPendingTurnSync() ? 3000 : false),
   });
 
   // 渲染阶段写入 store，AssistantMessage 挂载时通过订阅读到最新值
   if (conversationId && data?.data) {
-    // 该回合已入库（历史可恢复）→ 清除断点续传凭证
+    // 严格手动模式：只有用户主动续传过（resumed=true 且在等待落库）才清理凭证并重建；
+    // 未点过续传的中断回合，无论历史是否落库都保留凭证 → Resume 按钮稳定显示，等待用户点击。
     const p = getPendingTurnSync();
-    if (p) {
+    if (p?.resumed === true) {
       // 判据：该回合的 assistant 回复（answer）是否非空 = 是否真正完成
       // 注意：query 发出即入历史（answer 为空），不能用"历史里有没有"判断
       const row = data.data.find((r) => Math.abs((r.created_at ?? 0) - p.sentAt / 1000) < 60);
       const completed = !!row?.answer;
-      debugLog.log("[pending-turn] history check", { hasPending: true, completed, rows: data.data.length });
-      if (completed) usePendingTurnStore.getState().clearPending();
+      debugLog.log("[pending-turn] resumed history check", { hasPending: true, completed, rows: data.data.length });
+      if (completed) {
+        // 续传完成且历史已落库 → 清凭证 + 触发线程重建，从完整历史展示该回合
+        usePendingTurnStore.getState().clearPending();
+        usePendingTurnStore.getState().bumpRestart();
+      }
     }
     const store = useDifyMessageStore.getState();
     for (const row of data.data) {
@@ -60,8 +70,9 @@ export const useConversationHistory = (): {
     const messages: MessageRepo["messages"] = [];
     let parentId: string | null = null;
 
-    // 断点续传凭证（构建时判断哪些行属于"未完成回合"）
-    const pending = getPendingTurnSync();
+    // 断点续传凭证（构建时判断哪些行属于"未完成回合"）；pendingSnapshot 变化
+    // （落库清凭证后）会触发重算 → isPending 幽灵消息/按钮随之移除
+    const pending = pendingSnapshot ?? getPendingTurnSync();
     let pendingRowFound = false;
 
     for (const [index, row] of data.data.entries()) {
@@ -108,7 +119,7 @@ export const useConversationHistory = (): {
     const repo = { messages, headId: parentId ?? undefined };
     debugLog.log("built messageRepository:", repo.messages.length, "headId:", repo.headId);
     return repo;
-  }, [conversationId, data]);
+  }, [conversationId, data, pendingSnapshot]);
 
   return { messageRepository };
 };

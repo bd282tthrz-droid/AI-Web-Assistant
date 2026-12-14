@@ -12,7 +12,7 @@ const PORTAL_ID = "confirm-portal";
 const CORE_LOADED_FLAG = "__web_assistant_core_loaded";
 
 // 核心包版本（与 package.json 同步，发布新版本时更新；用于 core 资源 URL ?v= 强破缓存）
-const CORE_VERSION = "0.0.21";
+const CORE_VERSION = "0.0.22";
 
 // 在模块顶层捕获脚本 URL（同步 <script> 执行时 document.currentScript 可靠）
 const scriptSrc = (document.currentScript as HTMLScriptElement | null)?.src ?? "";

@@ -33,11 +33,11 @@ const FabButton: FC<FabButtonProps> = ({ isOpen, onToggle, badgeCount }) => {
         variant="primary"
         onPress={onToggle}
         aria-label={isOpen ? "Close AI Assistant" : "Open AI Assistant"}
-        className={`relative h-14 w-14 rounded-full bg-(--ai-primary) text-(--ai-primary-content) shadow-lg shadow-(--ai-primary)/30 transition-transform hover:scale-105 hover:bg-(--ai-primary)/90 ${
+        className={`relative h-12 w-12 rounded-full bg-(--ai-primary) text-(--ai-primary-content) shadow-lg shadow-(--ai-primary)/30 transition-transform hover:scale-105 hover:bg-(--ai-primary)/90 ${
           !isOpen ? "[&_svg]:h-7 [&_svg]:w-7" : ""
         }`}>
         <div className="relative">
-          {isOpen ? <ICONS.close size={20} /> : <AiAssistantIcon size={28} />}
+          {isOpen ? <ICONS.close size={20} /> : <AiAssistantIcon size={24} />}
           {badgeCount > 0 && !isOpen && (
             <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white leading-none">
               {badgeCount > 99 ? "99+" : badgeCount}

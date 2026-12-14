@@ -28,6 +28,7 @@ import {
   FaMinus,
   FaStop,
   FaCheck,
+  FaRotateRight,
 } from 'react-icons/fa6'
 
 export const ICONS = {
@@ -67,4 +68,7 @@ export const ICONS = {
   minus: FaMinus,
   stop: FaStop,
   check: FaCheck,
+
+  // 续传
+  resume: FaRotateRight,
 } as const
